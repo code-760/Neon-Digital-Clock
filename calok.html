@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neon Digital Clock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            background-image:
+                linear-gradient(90deg, rgba(0, 243, 255, 0.07) 1px, transparent 1px),
+                linear-gradient(rgba(0, 243, 255, 0.07) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: center center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #00f3ff;
+            position: relative;
+        }
+
+        /* Vignette Effect */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 20%, #000000 100%);
+            z-index: -1;
+        }
+
+        .clock {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 40px 50px;
+            background: rgba(0, 243, 255, 0.03);
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.1), inset 0 0 20px rgba(0, 243, 255, 0.05);
+            border: 1px solid rgba(0, 243, 255, 0.15);
+            backdrop-filter: blur(15px);
+            position: relative;
+        }
+
+        .block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 120px;
+        }
+
+        .digits {
+            font-weight: 800;
+            font-size: 60px;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.8);
+            line-height: 1;
+        }
+
+        .unit {
+            margin-top: 10px;
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .colon {
+            font-size: 60px;
+            font-weight: 800;
+            margin-bottom: 25px;
+            color: #fff;
+            text-shadow: 0 0 15px #fff;
+            animation: blink 1s steps(1) infinite;
+        }
+
+        .ampm {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff0055;
+            text-shadow: 0 0 15px #ff0055;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.2; }
+        }
+
+        @media (max-width: 768px) {
+            .clock {
+                flex-direction: column;
+                gap: 20px;
+                padding: 30px;
+            }
+            .colon { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="clock">
+            <div class="block">
+                <div class="digits" id="hours">--</div>
+                <div class="unit">HOURS</div>
+            </div>
+
+            <div class="colon">:</div>
+
+            <div class="block">
+                <div class="digits" id="minutes">--</div>
+                <div class="unit">MINUTES</div>
+            </div>
+
+            <div class="colon">:</div>
+
+            <div class="block">
+                <div class="digits" id="seconds">--</div>
+                <div class="unit">SECONDS</div>
+            </div>
+
+            <div class="ampm" id="ampm">--</div>
+        </div>
+    </div>
+
+    <script>
+        // Elements ko select kar rahe hain
+        let hoursEl = document.getElementById("hours");
+        let minutesEl = document.getElementById("minutes");
+        let secondsEl = document.getElementById("seconds");
+        let ampmEl = document.getElementById("ampm");
+
+        let digitlcolok = () => {
+            // New Date object har second naya banega tabhi time chalega
+            let dateobj = new Date();
+
+            let h = dateobj.getHours();
+            let m = dateobj.getMinutes();
+            let s = dateobj.getSeconds();
+
+            // AM / PM Check
+            let type = h >= 12 ? "PM" : "AM";
+
+            // 24 Hour ko 12 Hour format mein badalna
+            if (h > 12) {
+                h = h - 12;
+            } else if (h === 0) {
+                h = 12; // Raat ke 12 baje ko 0 nahi, 12 dikhana hai
+            }
+
+            // Agar number 10 se chota hai to aage '0' lagana (e.g. 9 -> 09)
+            h = h < 10 ? "0" + h : h;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+
+            // HTML ke andar value dalna
+            hoursEl.innerText = h;
+            minutesEl.innerText = m;
+            secondsEl.innerText = s;
+            ampmEl.innerText = type;
+        }
+
+        // Har 1000 millisecond (1 second) baad function chalega
+        setInterval(digitlcolok, 1000);
+        
+        // Page load hote hi ek baar function chalao taaki 1 second wait na karna pade
+        digitlcolok();
+    </script>
+</body>
+</html>
